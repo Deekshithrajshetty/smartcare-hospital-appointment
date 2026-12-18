@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Reschedule Appointment{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>🔄 Reschedule Appointment</h1>
+  <p>Change the date or time of your upcoming appointment</p>
+</div>
+
+<div style="max-width:680px;margin:0 auto;">
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-body">
+      <div style="font-size:0.75rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:1rem;">Current Appointment</div>
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;">
+        <div style="width:46px;height:46px;background:linear-gradient(135deg,#0d9488,#14b8a6);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;">👨‍⚕️</div>
+        <div>
+          <div style="font-weight:700;color:#0a1628;">{{ appt.doctor_name }}</div>
+          <div style="font-size:0.85rem;color:#64748b;">{{ appt.specialization }}</div>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <div style="font-weight:600;color:#0a1628;">📅 {{ appt.appointment_date }}</div>
+          <div style="font-size:0.85rem;color:#64748b;">🕐 {{ appt.time_slot }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h2 style="font-family:'Playfair Display',serif;color:#0a1628;margin-bottom:1.5rem;font-size:1.25rem;">Select New Date & Time</h2>
+      <form method="POST" id="reschedule-form">
+        <div class="form-group">
+          <label class="form-label">New Date</label>
+          <input type="date" name="new_date" id="new_date" class="form-control" required
+            min="{{ now }}"
+            value="{{ appt.appointment_date }}"
+            onchange="updateSlots()">
+          <div id="leave-warning" style="display:none;margin-top:0.5rem;padding:0.5rem 0.75rem;background:#fee2e2;border-radius:8px;font-size:0.85rem;color:#991b1b;">
+            ⚠️ Doctor is on leave on this date. Please select another date.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">New Time Slot</label>
+          <select name="new_slot" id="new_slot" class="form-control" required>
+            {% set slots = appt.slots.split(',') %}
+            {% for slot in slots %}
+            <option value="{{ slot.strip() }}" {% if slot.strip()==appt.time_slot %}selected{% endif %}>{{ slot.strip() }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary" id="submit-btn">🔄 Confirm Reschedule</button>
+          <a href="/dashboard" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const leaveDates = {{ leave_dates | tojson }};
+const availableDays = "{{ appt.available_days }}".split(',').map(d => d.trim());
+const dayMap = {'Mon':1,'Tue':2,'Wed':3,'Thu':4,'Fri':5,'Sat':6,'Sun':0};
+
+function updateSlots() {
+  const dateInput = document.getElementById('new_date');
+  const leaveWarning = document.getElementById('leave-warning');
+  const submitBtn = document.getElementById('submit-btn');
+  const selectedDate = dateInput.value;
+
+  if (leaveDates.includes(selectedDate)) {
+    leaveWarning.style.display = 'block';
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = '0.5';
+  } else {
+    leaveWarning.style.display = 'none';
+    submitBtn.disabled = false;
+    submitBtn.style.opacity = '1';
+  }
+}
+
+document.getElementById('reschedule-form').addEventListener('submit', function(e) {
+  const selectedDate = document.getElementById('new_date').value;
+  if (leaveDates.includes(selectedDate)) {
+    e.preventDefault();
+    alert('Doctor is on leave on this date. Please select another date.');
+  }
+});
+
+updateSlots();
+</script>
+{% endblock %}

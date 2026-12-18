@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed - {{ appt_id }}{% endblock %}
+{% block content %}
+
+<div style="max-width:680px;margin:0 auto;text-align:center;">
+
+  
+  <div style="background:linear-gradient(135deg,#0a1628,#1a3a5c);border-radius:24px;padding:3rem 2rem;margin-bottom:2rem;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(13,148,136,0.3),transparent 70%);"></div>
+    <div style="width:90px;height:90px;background:linear-gradient(135deg,#0d9488,#14b8a6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 1.5rem;animation:pulse 2s infinite;">✅</div>
+    <h1 style="font-family:'Playfair Display',serif;color:white;font-size:2rem;margin-bottom:0.75rem;">Appointment Confirmed!</h1>
+    <p style="color:rgba(255,255,255,0.7);">Your appointment has been successfully booked.</p>
+    <div style="display:inline-block;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);padding:0.5rem 1.5rem;border-radius:30px;margin-top:1rem;">
+      <span style="color:rgba(255,255,255,0.6);font-size:0.8rem;">Booking ID: </span>
+      <span style="color:#14b8a6;font-weight:700;font-size:1rem;letter-spacing:1px;">{{ appt_id }}</span>
+    </div>
+  </div>
+
+  
+  <div class="card" style="margin-bottom:1.5rem;text-align:left;">
+    <div class="card-body" style="padding:2rem;">
+      <h3 style="font-family:'Playfair Display',serif;color:#0a1628;margin-bottom:1.5rem;text-align:center;">Appointment Details</h3>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        {% for label, value, icon in [
+          ('Patient Name', patient.name, '👤'),
+          ('Doctor', doctor.name, '👨‍⚕️'),
+          ('Specialization', doctor.specialization, '🏥'),
+          ('Date', appt.appointment_date, '📅'),
+          ('Time Slot', appt.time_slot, '🕐'),
+          ('Consultation Fee', '₹' ~ doctor.fee|int, '💰')
+        ] %}
+        <div style="background:#f8fafc;border-radius:12px;padding:1rem;">
+          <div style="font-size:0.75rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.25rem;">{{ icon }} {{ label }}</div>
+          <div style="font-weight:600;color:#0a1628;font-size:0.95rem;">{{ value }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <hr class="divider">
+
+      
+      <div style="background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border:2px solid #bbf7d0;border-radius:14px;padding:1.25rem;margin-bottom:1rem;">
+        <div style="font-weight:700;color:#166534;margin-bottom:0.75rem;font-size:0.9rem;text-transform:uppercase;letter-spacing:0.5px;">💳 Payment Summary</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;text-align:center;">
+          <div style="background:white;border-radius:10px;padding:0.75rem;">
+            <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:0.25rem;">Booking Fee Paid</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#0d9488;">₹{{ booking_fee }}</div>
+            <div style="font-size:0.72rem;color:#22c55e;font-weight:600;">✓ Paid Online</div>
+          </div>
+          <div style="background:white;border-radius:10px;padding:0.75rem;">
+            <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:0.25rem;">Pay at Hospital</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#f59e0b;">₹{{ remaining_fee }}</div>
+            <div style="font-size:0.72rem;color:#f59e0b;font-weight:600;">⏳ At Counter</div>
+          </div>
+          <div style="background:white;border-radius:10px;padding:0.75rem;">
+            <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:0.25rem;">Total Fee</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#0a1628;">₹{{ doctor.fee|int }}</div>
+            <div style="font-size:0.72rem;color:#64748b;">Consultation</div>
+          </div>
+        </div>
+        <div style="margin-top:0.75rem;font-size:0.82rem;color:#064e3b;text-align:center;">
+          Payment Method: 
+          {% if payment_method == 'UPI' %}📱 UPI
+          {% elif payment_method == 'Card' %}💳 Card
+          {% elif payment_method == 'Cash' %}💵 Cash at Counter (pay full ₹{{ doctor.fee|int }})
+          {% else %}{{ payment_method }}{% endif %}
+          &nbsp;·&nbsp; Ref: <code style="background:#dcfce7;padding:0.1rem 0.4rem;border-radius:4px;">{{ payment_ref }}</code>
+        </div>
+      </div>
+
+      {% if appt.symptoms %}
+      <div style="margin-top:1rem;padding:1rem;background:#f8fafc;border-radius:12px;">
+        <div style="font-size:0.8rem;color:#64748b;margin-bottom:0.25rem;">🩺 Symptoms / Reason</div>
+        <div style="font-size:0.9rem;color:#0a1628;">{{ appt.symptoms }}</div>
+      </div>
+      {% endif %}
+
+      {% if payment_method == 'Cash' %}
+      <div style="margin-top:1rem;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:1rem 1.25rem;font-size:0.88rem;color:#92400e;">
+        ⚠️ <strong>Cash Payment Reminder:</strong> Please bring this booking ID and pay the full amount ₹{{ doctor.fee|int }} at the reception counter when you arrive. Come 15 minutes early.
+      </div>
+      {% else %}
+      <div style="margin-top:1rem;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:1rem 1.25rem;font-size:0.88rem;color:#1e40af;">
+        ℹ️ <strong>Reminder:</strong> Pay the remaining <strong>₹{{ remaining_fee }}</strong> at the reception counter when you arrive. Please bring a valid ID and arrive 15 minutes early.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <a href="/dashboard" class="btn btn-primary">📋 My Appointments</a>
+    <a href="/doctors" class="btn btn-outline">Book Another →</a>
+    <button onclick="downloadConfirmation()" class="btn" style="background:#f1f5f9;color:#0a1628;">⬇️ Download</button>
+  </div>
+</div>
+
+<style>
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+@media print { .navbar, footer, .btn { display:none; } }
+</style>
+<script>
+function downloadConfirmation() {
+  window.print();
+}
+window.addEventListener('beforeprint', function() {
+  document.querySelectorAll('.btn').forEach(function(el) { el.style.display = 'none'; });
+});
+window.addEventListener('afterprint', function() {
+  document.querySelectorAll('.btn').forEach(function(el) { el.style.display = ''; });
+});
+</script>
+
+{% endblock %}

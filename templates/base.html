@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}SmartCare — Hospital Appointment System{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --teal: #0d9488;
+  --teal-light: #14b8a6;
+  --gold: #f59e0b;
+  --cream: #fefce8;
+  --white: #ffffff;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-400: #94a3b8;
+  --gray-600: #475569;
+  --gray-800: #1e293b;
+  --red: #ef4444;
+  --green: #22c55e;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  min-height: 100vh;
+}
+
+/* NAVBAR */
+.navbar {
+  background: var(--navy);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--teal), var(--teal-light));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: var(--white);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  font-size: 0.65rem;
+  color: var(--teal-light);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: rgba(255,255,255,0.75);
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.nav-links a:hover { color: white; background: rgba(255,255,255,0.1); }
+
+.btn-nav {
+  background: var(--teal) !important;
+  color: white !important;
+  padding: 0.5rem 1.25rem !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+}
+
+.btn-nav:hover { background: var(--teal-light) !important; }
+
+/* FLASH MESSAGES */
+.flash-container { max-width: 1200px; margin: 1rem auto; padding: 0 2rem; }
+.flash { padding: 0.875rem 1.25rem; border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 500; }
+.flash.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.flash.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* MAIN */
+main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-primary { background: var(--teal); color: white; }
+.btn-primary:hover { background: var(--teal-light); transform: translateY(-1px); box-shadow: 0 4px 15px rgba(13,148,136,0.4); }
+.btn-outline { background: transparent; color: var(--teal); border: 2px solid var(--teal); }
+.btn-outline:hover { background: var(--teal); color: white; }
+.btn-danger { background: var(--red); color: white; }
+.btn-danger:hover { background: #dc2626; }
+.btn-gold { background: var(--gold); color: var(--navy); }
+.btn-gold:hover { background: #d97706; }
+
+/* CARDS */
+.card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.05);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+.card-body { padding: 1.5rem; }
+
+/* FORM */
+.form-group { margin-bottom: 1.25rem; }
+.form-label { display: block; font-size: 0.875rem; font-weight: 600; color: var(--gray-600); margin-bottom: 0.5rem; }
+.form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--gray-200);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--gray-800);
+  transition: border-color 0.2s;
+  background: white;
+}
+.form-control:focus { outline: none; border-color: var(--teal); }
+
+/* BADGES */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-green { background: #dcfce7; color: #166534; }
+.badge-yellow { background: #fef9c3; color: #854d0e; }
+.badge-red { background: #fee2e2; color: #991b1b; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-teal { background: #ccfbf1; color: #115e59; }
+
+/* PAGE HEADER */
+.page-header {
+  background: linear-gradient(135deg, var(--navy) 0%, #1a2f52 100%);
+  color: white;
+  padding: 3rem 2rem;
+  margin: -2rem -2rem 2rem;
+  border-radius: 0 0 24px 24px;
+}
+.page-header h1 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 0.5rem; }
+.page-header p { color: rgba(255,255,255,0.7); }
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  main { padding: 1rem; }
+  .navbar { padding: 0 1rem; }
+}
+
+/* FOOTER */
+footer {
+  background: var(--navy);
+  color: rgba(255,255,255,0.6);
+  text-align: center;
+  padding: 2rem;
+  margin-top: 4rem;
+  font-size: 0.85rem;
+}
+footer span { color: var(--teal-light); }
+
+/* TABLE */
+.table { width: 100%; border-collapse: collapse; }
+.table th { background: var(--gray-50); padding: 0.875rem 1rem; text-align: left; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid var(--gray-200); }
+.table td { padding: 1rem; border-bottom: 1px solid var(--gray-100); font-size: 0.9rem; vertical-align: middle; }
+.table tr:last-child td { border-bottom: none; }
+.table tr:hover td { background: var(--gray-50); }
+
+/* DIVIDER */
+.divider { border: none; border-top: 2px solid var(--gray-100); margin: 1.5rem 0; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    <div class="brand-icon" style="background:none;padding:0;width:48px;height:48px;">
+      <img src="/static/logo.png" alt="SmartCare Logo" style="width:48px;height:48px;object-fit:contain;border-radius:10px;">
+    </div>
+    <div class="brand-text">
+      <span class="brand-title">Smart<span style="color:#14b8a6;">Care</span></span>
+      <span class="brand-sub">Hospital Appointment System</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/doctors">Doctors</a></li>
+    {% if session.patient_id %}
+      <li><a href="/dashboard">My Appointments</a></li>
+      <li><a href="/medical-history">📋 Health Record</a></li>
+      
+      <li style="position:relative;">
+        <a href="#" id="notif-bell" onclick="toggleNotifications(event)"
+           style="position:relative;display:flex;align-items:center;gap:4px;padding:0.5rem 0.75rem;">
+          🔔
+          <span id="notif-badge" style="display:none;position:absolute;top:4px;right:4px;background:#ef4444;color:white;font-size:0.6rem;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;"></span>
+        </a>
+        <div id="notif-dropdown" style="display:none;position:absolute;right:0;top:100%;width:320px;background:white;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.15);z-index:999;overflow:hidden;">
+          <div style="padding:0.75rem 1rem;background:#0a1628;color:white;font-size:0.85rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;">
+            Notifications
+            <button onclick="markAllRead()" style="font-size:0.75rem;background:none;border:none;color:#14b8a6;cursor:pointer;">Mark all read</button>
+          </div>
+          <div id="notif-list" style="max-height:320px;overflow-y:auto;"></div>
+        </div>
+      </li>
+      <li><a href="/logout" style="color: #f87171;">Logout</a></li>
+      <li style="padding-left:0.5rem; color: rgba(255,255,255,0.5); font-size:0.85rem;">Hi, {{ session.patient_name.split()[0] }}</li>
+    {% else %}
+      <li><a href="/login">Login</a></li>
+      <li><a href="/register" class="btn-nav">Register</a></li>
+    {% endif %}
+  </ul>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <p>© 2024 <span>SmartCare</span> — Hospital Appointment System. All rights reserved.</p>
+  <p style="margin-top:0.5rem;">Emergency: <span>108</span> &nbsp;|&nbsp; Ambulance: <span>102</span> &nbsp;|&nbsp; Info: <span>1800-XXX-XXXX</span></p>
+</footer>
+
+{% if session.patient_id %}
+<script>
+let notifOpen = false;
+function toggleNotifications(e) {
+  e.preventDefault();
+  notifOpen = !notifOpen;
+  document.getElementById('notif-dropdown').style.display = notifOpen ? 'block' : 'none';
+  if (notifOpen) loadNotifications();
+}
+document.addEventListener('click', function(e) {
+  if (!document.getElementById('notif-bell').contains(e.target) && !document.getElementById('notif-dropdown').contains(e.target)) {
+    notifOpen = false;
+    document.getElementById('notif-dropdown').style.display = 'none';
+  }
+});
+function loadNotifications() {
+  fetch('/api/notifications').then(r => r.json()).then(data => {
+    const list = document.getElementById('notif-list');
+    const badge = document.getElementById('notif-badge');
+    const unread = data.filter(n => !n.is_read).length;
+    if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 9 ? '9+' : unread; }
+    else { badge.style.display = 'none'; }
+    if (data.length === 0) { list.innerHTML = '<div style="padding:1.5rem;text-align:center;color:#94a3b8;font-size:0.85rem;">No notifications yet</div>'; return; }
+    list.innerHTML = data.map(n => `
+      <div style="padding:0.75rem 1rem;border-bottom:1px solid #f1f5f9;background:${n.is_read ? 'white' : '#f0fdf4'};cursor:pointer;" onclick="window.location='${n.link || '/dashboard'}'">
+        <div style="font-size:0.85rem;color:#1e293b;line-height:1.4;">${n.message}</div>
+        <div style="font-size:0.72rem;color:#94a3b8;margin-top:0.25rem;">${n.created_at}</div>
+      </div>`).join('');
+  });
+}
+function markAllRead() {
+  fetch('/notifications/mark-read', {method:'POST'}).then(() => { loadNotifications(); });
+}
+// Load badge count on page load
+fetch('/api/notifications').then(r => r.json()).then(data => {
+  const badge = document.getElementById('notif-badge');
+  const unread = data.filter(n => !n.is_read).length;
+  if (unread > 0) { badge.style.display = 'flex'; badge.textContent = unread > 9 ? '9+' : unread; }
+});
+</script>
+{% endif %}
+</body>
+</html>

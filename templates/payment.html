@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Complete Payment – {{ doctor.name }}{% endblock %}
+{% block content %}
+
+<div style="max-width:700px;margin:0 auto;">
+
+  
+  <div style="background:linear-gradient(135deg,#0a1628,#1a3a5c);border-radius:20px;padding:2rem;text-align:center;margin-bottom:1.5rem;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(13,148,136,0.3),transparent 70%);"></div>
+    <div style="position:relative;">
+      <p style="color:rgba(255,255,255,0.7);font-size:0.85rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:0.5rem;">{{ doctor.name }} · {{ doctor.specialization }}</p>
+      <div style="display:flex;justify-content:center;align-items:center;gap:2rem;flex-wrap:wrap;margin-bottom:1rem;">
+        <div style="text-align:center;">
+          <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.25rem;">Doctor Fee</div>
+          <div style="font-size:2rem;font-weight:700;color:rgba(255,255,255,0.5);text-decoration:line-through;">₹{{ doctor.fee|int }}</div>
+        </div>
+        <div style="font-size:1.5rem;color:#14b8a6;">→</div>
+        <div style="text-align:center;">
+          <div style="font-size:0.75rem;color:#14b8a6;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.25rem;">Pay Now (Booking Fee)</div>
+          <div style="font-size:3rem;font-weight:900;color:white;line-height:1;">₹{{ booking_fee }}</div>
+        </div>
+      </div>
+      <div style="background:rgba(20,184,166,0.2);border:1px solid rgba(20,184,166,0.4);border-radius:10px;padding:0.75rem 1.25rem;display:inline-block;margin-bottom:0.75rem;">
+        <span style="color:#14b8a6;font-size:0.9rem;">✅ Pay <strong>₹{{ booking_fee }}</strong> now to confirm · Pay remaining <strong>₹{{ remaining_fee }}</strong> at the counter</span>
+      </div>
+      <div style="display:flex;justify-content:center;gap:1.5rem;font-size:0.82rem;color:rgba(255,255,255,0.6);">
+        <span>📅 {{ appt_date }}</span><span>🕐 {{ time_slot }}</span>
+      </div>
+    </div>
+  </div>
+
+  
+  <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:0.86rem;color:#92400e;">
+    <strong>💡 Why a booking fee?</strong> A small booking fee of ₹{{ booking_fee }} is collected online to prevent unnecessary appointments and ensure committed patients. The remaining ₹{{ remaining_fee }} is paid at the hospital counter.
+  </div>
+
+  <div class="card">
+    <div class="card-body" style="padding:2rem;">
+      <h2 style="font-family:'Playfair Display',serif;color:#0a1628;margin-bottom:1.5rem;text-align:center;">Choose Payment Method</h2>
+
+      
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:1.5rem;" id="pay-tabs">
+        {% for method, icon, label in [('UPI','📱','UPI'),('Card','💳','Card'),('Cash','💵','Cash')] %}
+        <button type="button" onclick="selectMethod('{{ method }}')"
+          id="tab-{{ method }}"
+          style="padding:0.75rem 0.5rem;border:2px solid #e2e8f0;border-radius:10px;background:white;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;color:#64748b;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:0.25rem;">
+          <span style="font-size:1.25rem;">{{ icon }}</span>
+          <span>{{ label }}</span>
+        </button>
+        {% endfor %}
+      </div>
+
+      
+      <form method="POST" action="/confirm_payment" id="pay-form">
+        <input type="hidden" name="payment_method" id="payment_method_input" value="UPI">
+        <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id" value="">
+        <input type="hidden" name="upi_id" id="upi_id_hidden" value="">
+
+        
+        <div id="panel-UPI" class="pay-panel">
+          <p style="color:#475569;font-size:0.9rem;margin-bottom:1rem;text-align:center;">Pay using your preferred UPI app</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem;">
+            <button type="button" onclick="launchRazorpay('upi','Google Pay')"
+              style="display:flex;align-items:center;gap:0.6rem;padding:0.85rem 1rem;border:2px solid #e2e8f0;border-radius:12px;background:white;cursor:pointer;font-weight:600;font-size:0.88rem;color:#1e293b;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#4285F4'" onmouseout="this.style.borderColor='#e2e8f0'">
+              <svg width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              </svg>
+              Google Pay
+            </button>
+            <button type="button" onclick="launchRazorpay('upi','PhonePe')"
+              style="display:flex;align-items:center;gap:0.6rem;padding:0.85rem 1rem;border:2px solid #e2e8f0;border-radius:12px;background:white;cursor:pointer;font-weight:600;font-size:0.88rem;color:#1e293b;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#5f259f'" onmouseout="this.style.borderColor='#e2e8f0'">
+              <svg width="22" height="22" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+                <rect width="50" height="50" rx="10" fill="#5f259f"/><text x="25" y="35" text-anchor="middle" font-size="26" font-weight="bold" fill="white" font-family="Arial">P</text>
+              </svg>
+              PhonePe
+            </button>
+            <button type="button" onclick="launchRazorpay('upi','Paytm')"
+              style="display:flex;align-items:center;gap:0.6rem;padding:0.85rem 1rem;border:2px solid #e2e8f0;border-radius:12px;background:white;cursor:pointer;font-weight:600;font-size:0.88rem;color:#1e293b;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#00BAF2'" onmouseout="this.style.borderColor='#e2e8f0'">
+              <svg width="22" height="22" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+                <rect width="50" height="50" rx="10" fill="#00BAF2"/><text x="25" y="34" text-anchor="middle" font-size="13" font-weight="bold" fill="white" font-family="Arial">PAY</text>
+              </svg>
+              Paytm
+            </button>
+            <button type="button" onclick="launchRazorpay('upi','BHIM')"
+              style="display:flex;align-items:center;gap:0.6rem;padding:0.85rem 1rem;border:2px solid #e2e8f0;border-radius:12px;background:white;cursor:pointer;font-weight:600;font-size:0.88rem;color:#1e293b;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#FF6B00'" onmouseout="this.style.borderColor='#e2e8f0'">
+              <svg width="22" height="22" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+                <rect width="50" height="50" rx="10" fill="#FF6B00"/><text x="25" y="34" text-anchor="middle" font-size="13" font-weight="bold" fill="white" font-family="Arial">BHIM</text>
+              </svg>
+              BHIM UPI
+            </button>
+          </div>
+          <div style="text-align:center;color:#94a3b8;font-size:0.8rem;margin-bottom:0.75rem;">— or enter UPI ID manually —</div>
+          <div class="form-group">
+            <label class="form-label">UPI ID</label>
+            <input type="text" id="upi_id_input" class="form-control" placeholder="yourname@upi / phone@paytm">
+          </div>
+          <button type="button" onclick="launchRazorpay('upi','UPI')" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;padding:1rem;">Pay ₹{{ booking_fee }} via UPI →</button>
+        </div>
+
+        
+        <div id="panel-Card" class="pay-panel" style="display:none;">
+          <p style="color:#475569;font-size:0.9rem;margin-bottom:1.25rem;text-align:center;">Securely pay with Debit or Credit card via Razorpay</p>
+          <div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+            <span style="background:#f1f5f9;padding:0.3rem 0.7rem;border-radius:6px;font-size:0.78rem;color:#475569;border:1px solid #e2e8f0;">Visa</span>
+            <span style="background:#f1f5f9;padding:0.3rem 0.7rem;border-radius:6px;font-size:0.78rem;color:#475569;border:1px solid #e2e8f0;">Mastercard</span>
+            <span style="background:#f1f5f9;padding:0.3rem 0.7rem;border-radius:6px;font-size:0.78rem;color:#475569;border:1px solid #e2e8f0;">RuPay</span>
+            <span style="background:#f1f5f9;padding:0.3rem 0.7rem;border-radius:6px;font-size:0.78rem;color:#475569;border:1px solid #e2e8f0;">Amex</span>
+          </div>
+          <button type="button" onclick="launchRazorpay('card','')" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;padding:1rem;">💳 Pay ₹{{ booking_fee }} via Card →</button>
+        </div>
+
+        
+        <div id="panel-Cash" class="pay-panel" style="display:none;">
+          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;text-align:center;">
+            <div style="font-size:2.5rem;margin-bottom:0.75rem;">💵</div>
+            <h3 style="color:#92400e;margin-bottom:0.5rem;">Pay Full Amount at Reception</h3>
+            <p style="color:#a16207;font-size:0.9rem;">Your appointment will be confirmed. Please pay the full consultation fee of <strong>₹{{ doctor.fee|int }}</strong> in cash when you arrive. Bring a valid ID and arrive 15 minutes early.</p>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;font-size:1rem;padding:1rem;">Confirm Appointment (Pay at Counter) →</button>
+        </div>
+
+      </form>
+
+      <div style="display:flex;justify-content:center;gap:1.5rem;margin-top:1.5rem;font-size:0.78rem;color:#94a3b8;">
+        <span>🔒 SSL Encrypted</span><span>🛡️ PCI Compliant</span><span>✅ Powered by Razorpay</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const RAZORPAY_KEY = "{{ razorpay_key }}";
+const BOOKING_FEE_PAISE = {{ booking_fee }} * 100;
+
+function selectMethod(m) {
+  document.querySelectorAll('.pay-panel').forEach(p => p.style.display='none');
+  document.querySelectorAll('#pay-tabs button').forEach(b => {
+    b.style.borderColor='#e2e8f0'; b.style.color='#64748b'; b.style.background='white';
+  });
+  document.getElementById('panel-'+m).style.display='block';
+  const tab = document.getElementById('tab-'+m);
+  tab.style.borderColor='#0d9488'; tab.style.color='#0d9488'; tab.style.background='#f0fdf4';
+  document.getElementById('payment_method_input').value = m;
+}
+
+function launchRazorpay(method, appName) {
+  const upiInput = document.getElementById('upi_id_input');
+  const upiId = upiInput ? upiInput.value.trim() : '';
+
+  const options = {
+    key: RAZORPAY_KEY,
+    amount: BOOKING_FEE_PAISE,
+    currency: "INR",
+    name: "Hospital Appointment",
+    description: "Booking Fee Payment",
+    prefill: {
+      contact: "",
+      email: ""
+    },
+    // Enable ALL payment methods: UPI (GPay, PhonePe), Card, Wallet, Netbanking, Pay Later
+    method: {
+      upi: true,
+      card: true,
+      wallet: true,
+      netbanking: true,
+      paylater: true,
+      emi: true
+    },
+    theme: { color: "#0d9488" },
+    handler: function(response) {
+      document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+      if (upiId) document.getElementById('upi_id_hidden').value = upiId;
+      document.getElementById('pay-form').submit();
+    },
+    modal: {
+      ondismiss: function() { console.log('Payment dismissed'); }
+    }
+  };
+
+  // Prefill UPI ID if manually entered
+  if (method === 'upi' && upiId) {
+    options.prefill.vpa = upiId;
+  }
+
+  const rzp = new Razorpay(options);
+  rzp.open();
+}
+
+selectMethod('UPI');
+</script>
+{% endblock %}

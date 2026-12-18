@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Queue Position{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>👥 My Queue Position</h1>
+  <p>Live waiting queue for your appointment today</p>
+</div>
+
+<div style="max-width:560px;margin:0 auto;">
+  <div class="card" style="text-align:center;padding:2.5rem;">
+    <div style="font-size:0.85rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem;">Your Appointment Today</div>
+    <div style="font-weight:700;font-size:1.1rem;color:#0a1628;margin-bottom:0.25rem;">{{ appt.doctor_name }}</div>
+    <div style="color:#0d9488;font-size:0.9rem;margin-bottom:0.25rem;">{{ appt.specialization }}</div>
+    <div style="color:#64748b;font-size:0.9rem;margin-bottom:2rem;">🕐 {{ appt.time_slot }}</div>
+
+    {% if appt.queue_status == 'Called In' %}
+    <div style="background:linear-gradient(135deg,#3b82f6,#2563eb);border-radius:16px;padding:2rem;margin-bottom:1.5rem;">
+      <div style="font-size:3rem;margin-bottom:0.5rem;">🔔</div>
+      <div style="font-size:1.5rem;font-weight:800;color:white;margin-bottom:0.5rem;">You've Been Called!</div>
+      <div style="color:rgba(255,255,255,0.85);">Please proceed to the doctor's room now.</div>
+    </div>
+    {% elif appt.queue_status == 'Done' %}
+    <div style="background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:16px;padding:2rem;margin-bottom:1.5rem;">
+      <div style="font-size:3rem;margin-bottom:0.5rem;">✅</div>
+      <div style="font-size:1.5rem;font-weight:800;color:white;">Appointment Completed</div>
+    </div>
+    {% else %}
+    <div style="background:linear-gradient(135deg,#0d9488,#14b8a6);border-radius:16px;padding:2rem;margin-bottom:1.5rem;">
+      <div style="font-size:4rem;font-weight:900;color:white;line-height:1;">{{ ahead }}</div>
+      <div style="color:rgba(255,255,255,0.9);font-size:1rem;margin-top:0.5rem;">
+        {% if ahead == 0 %}You're next! Please be ready.{% elif ahead == 1 %}1 patient ahead of you{% else %}patients ahead of you{% endif %}
+      </div>
+    </div>
+    {% if ahead == 0 %}
+    <div style="background:#fef9c3;border-radius:10px;padding:1rem;margin-bottom:1rem;color:#854d0e;font-size:0.9rem;">
+      ⚠️ You're next in line! Please stay nearby and be ready to enter.
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <div style="background:#f8fafc;border-radius:10px;padding:1rem;margin-bottom:1.5rem;font-size:0.85rem;color:#64748b;">
+      🔄 This page refreshes automatically every 30 seconds
+    </div>
+    <a href="/dashboard" class="btn btn-outline" style="width:100%;">← Back to Dashboard</a>
+  </div>
+</div>
+
+<meta http-equiv="refresh" content="30">
+{% endblock %}

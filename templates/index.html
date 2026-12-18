@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}SmartCare — Home{% endblock %}
+{% block content %}
+
+<div style="background: linear-gradient(135deg, #0a1628 0%, #1a2f52 50%, #0d4a42 100%); margin: -2rem -2rem 2.5rem; padding: 4rem 2rem; border-radius: 0 0 32px 32px; position:relative; overflow:hidden;">
+  <div style="position:absolute;top:0;right:0;width:400px;height:100%;opacity:0.05;background:url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\"><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"%23ffffff\"/></svg>') repeat;background-size:80px;"></div>
+  <div style="max-width:600px; position:relative;">
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(13,148,136,0.2);border:1px solid rgba(20,184,166,0.4);padding:0.4rem 1rem;border-radius:20px;margin-bottom:1.5rem;">
+      <span style="color:#14b8a6;font-size:0.8rem;font-weight:600;letter-spacing:1px;">✦ TRUSTED HEALTHCARE SINCE 1995</span>
+    </div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:3rem;color:white;line-height:1.2;margin-bottom:1rem;">
+      Your Health,<br>Our <span style="color:#14b8a6;">Priority</span>
+    </h1>
+    <p style="color:rgba(255,255,255,0.7);font-size:1.05rem;margin-bottom:2rem;line-height:1.7;">
+      Book appointments with top specialists in minutes. Trusted by 50,000+ patients across the city.
+    </p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+      <a href="/doctors" class="btn btn-primary" style="font-size:1rem;padding:0.875rem 2rem;">Book Appointment</a>
+      <a href="/register" class="btn" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.3);font-size:1rem;padding:0.875rem 2rem;">Register Now →</a>
+    </div>
+  </div>
+
+</div>
+
+<div style="text-align:center;margin-bottom:3rem;">
+  <h2 style="font-family:'Playfair Display',serif;font-size:1.75rem;color:#0a1628;margin-bottom:0.5rem;">How It Works</h2>
+  <p style="color:#64748b;">Simple 3-step process to book your appointment</p>
+</div>
+
+<div class="grid-3" style="margin-bottom:3.5rem;">
+  {% for step, icon, title, desc in [
+    ('01','📋','Register & Login','Create your account and securely login to the portal.'),
+    ('02','🔍','Choose a Doctor','Browse specialists and select your preferred doctor.'),
+    ('03','💳','Book & Pay','Pick a time slot and pay via UPI, Card or Cash.')
+  ] %}
+  <div style="background:white;border-radius:16px;padding:2rem;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.06);position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-10px;right:-10px;font-size:5rem;opacity:0.05;font-weight:900;font-family:'Playfair Display',serif;color:#0a1628;">{{ step }}</div>
+    <div style="width:60px;height:60px;background:linear-gradient(135deg,#ccfbf1,#99f6e4);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.75rem;margin:0 auto 1rem;">{{ icon }}</div>
+    <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:#0d9488;font-weight:700;margin-bottom:0.5rem;">Step {{ step }}</div>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:0.5rem;">{{ title }}</h3>
+    <p style="color:#64748b;font-size:0.9rem;">{{ desc }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+  <div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.75rem;color:#0a1628;">Our Specialists</h2>
+    <p style="color:#64748b;margin-top:0.25rem;">Meet our experienced medical professionals</p>
+  </div>
+  <a href="/doctors" class="btn btn-outline">View All →</a>
+</div>
+
+<div class="grid-4" style="margin-bottom:3.5rem;">
+  {% for doc in doctors[:8] %}
+  <div class="card">
+    <div style="background:linear-gradient(135deg,#0a1628,#1a2f52);padding:1.5rem;text-align:center;">
+      <div style="width:64px;height:64px;background:linear-gradient(135deg,#0d9488,#14b8a6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.75rem;margin:0 auto 0.75rem;">👨‍⚕️</div>
+      <h3 style="color:white;font-size:0.95rem;font-family:'Playfair Display',serif;">{{ doc.name }}</h3>
+      <span class="badge badge-teal" style="margin-top:0.5rem;">{{ doc.specialization }}</span>
+    </div>
+    <div class="card-body" style="padding:1.25rem;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.85rem;color:#64748b;">
+        <span>🎓 {{ doc.experience }} yrs exp</span>
+        <span style="color:#0d9488;font-weight:700;">₹{{ doc.fee|int }}</span>
+      </div>
+      {% if doc.rating_count > 0 %}
+      <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.5rem;">
+        <span style="color:#f59e0b;font-size:0.9rem;">{% for i in range(1,6) %}{% if i<=doc.avg_rating|round %}★{% else %}☆{% endif %}{% endfor %}</span>
+        <span style="font-size:0.78rem;color:#64748b;">{{ "%.1f"|format(doc.avg_rating) }} ({{ doc.rating_count }})</span>
+      </div>
+      {% endif %}
+      <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:1rem;">{{ doc.qualification }}</div>
+      <a href="/book/{{ doc.id }}" class="btn btn-primary" style="width:100%;justify-content:center;font-size:0.85rem;padding:0.625rem;">Book Now – ₹{{ doc.fee|int }}</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div style="background:linear-gradient(135deg,#0a1628,#1a3a5c);border-radius:20px;padding:2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;margin-bottom:2rem;">
+  <div>
+    <h3 style="font-family:'Playfair Display',serif;color:white;font-size:1.4rem;margin-bottom:0.5rem;">We Accept All Payment Methods</h3>
+    <p style="color:rgba(255,255,255,0.6);font-size:0.9rem;">Secure payments via UPI, Debit/Credit Card, Net Banking or Cash at counter</p>
+  </div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+    {% for icon, label, color in [('📱','UPI','#22c55e'),('💳','Cards','#60a5fa'),('🏦','Net Banking','#a78bfa'),('💵','Cash','#f59e0b')] %}
+    <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:0.75rem 1.25rem;text-align:center;min-width:90px;">
+      <div style="font-size:1.5rem;margin-bottom:0.25rem;">{{ icon }}</div>
+      <div style="font-size:0.8rem;color:{{ color }};font-weight:600;">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

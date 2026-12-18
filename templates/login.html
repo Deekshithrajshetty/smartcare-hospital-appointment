@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Patient Login{% endblock %}
+{% block content %}
+<div style="max-width:440px;margin:3rem auto;">
+  <div class="card">
+    <div class="card-body" style="padding:2.5rem;">
+      <div style="text-align:center;margin-bottom:2rem;">
+        <div style="width:70px;height:70px;background:linear-gradient(135deg,#0d9488,#14b8a6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1rem;">🔐</div>
+        <h2 style="font-family:'Playfair Display',serif;color:#0a1628;margin:0;">Welcome Back</h2>
+        <p style="color:#64748b;font-size:0.875rem;margin-top:0.4rem;">Sign in to manage your appointments</p>
+      </div>
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div style="position:relative;">
+            <input type="password" name="password" id="passwordField" class="form-control" placeholder="••••••••" required style="padding-right:2.75rem;" autocomplete="current-password">
+            <button type="button" onclick="togglePassword()" id="eyeBtn" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:0;color:#64748b;display:flex;align-items:center;">
+              <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eyeOffIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+        <div style="text-align:right;margin-bottom:1.25rem;">
+          <a href="/forgot-password" style="color:#0d9488;font-size:0.85rem;text-decoration:none;">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.875rem;">Sign In →</button>
+      </form>
+      <hr class="divider">
+      <p style="text-align:center;font-size:0.875rem;color:#64748b;">Don't have an account? <a href="/register" style="color:#0d9488;font-weight:600;">Register now</a></p>
+    </div>
+  </div>
+</div>
+<style>
+#passwordField::-ms-reveal,
+#passwordField::-ms-clear { display: none; }
+#passwordField::-webkit-credentials-auto-fill-button { display: none; }
+</style>
+<script>
+function togglePassword() {
+  var field = document.getElementById('passwordField');
+  var eyeIcon = document.getElementById('eyeIcon');
+  var eyeOffIcon = document.getElementById('eyeOffIcon');
+  if (field.type === 'password') {
+    field.type = 'text';
+    eyeIcon.style.display = 'none';
+    eyeOffIcon.style.display = 'block';
+  } else {
+    field.type = 'password';
+    eyeIcon.style.display = 'block';
+    eyeOffIcon.style.display = 'none';
+  }
+}
+</script>
+{% endblock %}

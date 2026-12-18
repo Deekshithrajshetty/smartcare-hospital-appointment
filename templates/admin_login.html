@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — SmartCare</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0;padding:0;box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:linear-gradient(135deg,#0a1628 0%,#1a3a5c 50%,#0d4a42 100%); min-height:100vh; display:flex; align-items:center; justify-content:center; }
+.box { background:white; border-radius:20px; padding:2.5rem; width:100%; max-width:420px; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.logo { width:72px;height:72px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem; }
+h1 { font-family:'Playfair Display',serif;font-size:1.6rem;color:#0a1628;text-align:center;margin-bottom:0.25rem; }
+p { text-align:center;color:#64748b;font-size:0.9rem;margin-bottom:2rem; }
+.form-group { margin-bottom:1.25rem; }
+label { display:block;font-size:0.85rem;font-weight:600;color:#475569;margin-bottom:0.5rem; }
+input { width:100%;padding:0.75rem 1rem;border:2px solid #e2e8f0;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;transition:border-color 0.2s; }
+input:focus { outline:none;border-color:#0d9488; }
+button { width:100%;padding:0.875rem;background:linear-gradient(135deg,#0a1628,#1a3a5c);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;margin-top:0.5rem;transition:opacity 0.2s; }
+button.eye-toggle { width:auto;padding:0;background:none;margin-top:0;border-radius:0; }
+button:hover { opacity:0.9; }
+.flash { padding:0.75rem 1rem;border-radius:8px;margin-bottom:1rem;font-size:0.875rem;font-weight:500;background:#fee2e2;color:#991b1b;border:1px solid #fecaca; }
+.hint { margin-top:1.25rem;background:#f0fdf4;border-radius:10px;padding:0.875rem;font-size:0.82rem;color:#166534;text-align:center; }
+a.back { display:block;text-align:center;margin-top:1rem;font-size:0.85rem;color:#64748b;text-decoration:none; }
+a.back:hover { color:#0d9488; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">
+    <img src="/static/logo.png" alt="SmartCare" style="width:72px;height:72px;object-fit:contain;">
+  </div>
+  <h1>Admin Login</h1>
+  <p>SmartCare — Hospital Appointment System</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+
+  <form method="POST">
+    <div class="form-group">
+      <label>👤 Username</label>
+      <input type="text" name="username" placeholder="admin" required autofocus>
+    </div>
+    <div class="form-group">
+      <label>🔒 Password</label>
+      <div style="position:relative;">
+        <input type="password" name="password" id="adminPasswordField" placeholder="••••••••" required style="padding-right:2.75rem;">
+        <button type="button" class="eye-toggle" onclick="toggleAdminPassword()" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);color:#64748b;display:flex;align-items:center;">
+          <svg id="adminEyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg id="adminEyeOffIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
+      </div>
+    </div>
+    <button type="submit">Login to Admin Panel →</button>
+  </form>
+
+  <a href="/" class="back">← Back to Website</a>
+</div>
+<script>
+function toggleAdminPassword() {
+  var field = document.getElementById('adminPasswordField');
+  var eyeIcon = document.getElementById('adminEyeIcon');
+  var eyeOffIcon = document.getElementById('adminEyeOffIcon');
+  if (field.type === 'password') {
+    field.type = 'text';
+    eyeIcon.style.display = 'none';
+    eyeOffIcon.style.display = 'block';
+  } else {
+    field.type = 'password';
+    eyeIcon.style.display = 'block';
+    eyeOffIcon.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>

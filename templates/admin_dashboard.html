@@ -1,0 +1,231 @@
+{% extends "admin_base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}📊 Admin Dashboard{% endblock %}
+{% block content %}
+
+<div class="stats-grid">
+  <div class="stat-card teal">
+    <div class="stat-icon teal">📅</div>
+    <div class="stat-num">{{ total_appts }}</div>
+    <div class="stat-label">Total Appointments</div>
+    <div class="stat-sub">All time bookings</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green">✅</div>
+    <div class="stat-num">{{ confirmed }}</div>
+    <div class="stat-label">Confirmed</div>
+    <div class="stat-sub">Active appointments</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon red">❌</div>
+    <div class="stat-num">{{ cancelled }}</div>
+    <div class="stat-label">Cancelled</div>
+    <div class="stat-sub">By patients/admin</div>
+  </div>
+  <div class="stat-card gold">
+    <div class="stat-icon gold">⏳</div>
+    <div class="stat-num">{{ pending }}</div>
+    <div class="stat-label">Pending</div>
+    <div class="stat-sub">Awaiting confirmation</div>
+  </div>
+</div>
+
+<div class="stats-grid" style="margin-top:-0.75rem;">
+  <div class="stat-card blue">
+    <div class="stat-icon blue">👥</div>
+    <div class="stat-num">{{ total_patients }}</div>
+    <div class="stat-label">Registered Patients</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon purple">👨‍⚕️</div>
+    <div class="stat-num">{{ total_doctors }}</div>
+    <div class="stat-label">Doctors</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon green">💳</div>
+    <div class="stat-num">{{ paid_count }}</div>
+    <div class="stat-label">Payments Received</div>
+    <div class="stat-sub">Online payments</div>
+  </div>
+  <div class="stat-card teal">
+    <div class="stat-icon teal">💰</div>
+    <div class="stat-num" style="font-size:1.5rem;">₹{{ "{:,.0f}".format(total_revenue) }}</div>
+    <div class="stat-label">Total Revenue</div>
+    <div class="stat-sub">From paid appointments</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:340px 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+
+  
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <h3>💳 Payment Methods</h3>
+    </div>
+    <div class="card-body" style="padding:1.25rem;">
+      {% set method_icons = {'UPI':'📱','Card':'💳','NetBanking':'🏦','Cash':'💵'} %}
+      {% set method_colors = {'UPI':'#22c55e','Card':'#3b82f6','NetBanking':'#8b5cf6','Cash':'#f59e0b'} %}
+      {% for pm in pay_methods %}
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0.875rem;background:#f8fafc;border-radius:10px;margin-bottom:0.625rem;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:38px;height:38px;background:{{ method_colors.get(pm.payment_method,'#e2e8f0') }}20;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">{{ method_icons.get(pm.payment_method,'💰') }}</div>
+          <span style="font-weight:600;font-size:0.9rem;">{{ pm.payment_method }}</span>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:1.2rem;font-weight:800;color:{{ method_colors.get(pm.payment_method,'#0a1628') }};">{{ pm.cnt }}</div>
+          <div style="font-size:0.72rem;color:#94a3b8;">bookings</div>
+        </div>
+      </div>
+      {% endfor %}
+      {% if not pay_methods %}
+      <div style="text-align:center;padding:2rem;color:#94a3b8;">No payment data yet</div>
+      {% endif %}
+      <div style="margin-top:0.75rem;padding:0.875rem;background:#ccfbf1;border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;color:#115e59;font-size:0.9rem;">💵 Cash Pending</span>
+        <span style="font-size:1.1rem;font-weight:800;color:#0d9488;">{{ cash_count }}</span>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <h3>🗓️ Today's Appointments <span style="font-size:0.8rem;color:#94a3b8;font-weight:400;">{{ now }}</span></h3>
+      <span class="badge badge-teal">{{ today_appts|length }} Scheduled</span>
+    </div>
+    {% if today_appts %}
+    <div style="overflow-x:auto;">
+      <table class="table">
+        <thead><tr>
+          <th>Time</th><th>Patient</th><th>Phone</th><th>Doctor</th><th>Specialization</th><th>Payment</th>
+        </tr></thead>
+        <tbody>
+          {% for a in today_appts %}
+          <tr>
+            <td><strong style="color:#0d9488;">{{ a.time_slot }}</strong></td>
+            <td>{{ a.patient_name }}</td>
+            <td style="color:#64748b;">{{ a.phone }}</td>
+            <td>{{ a.doctor_name }}</td>
+            <td><span class="badge badge-teal">{{ a.specialization }}</span></td>
+            <td>
+              {% if a.payment_status == 'Paid' %}<span class="badge badge-green">Paid</span>
+              {% else %}<span class="badge badge-yellow">At Counter</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:2.5rem;color:#94a3b8;">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem;">🗓️</div>
+      <p>No appointments scheduled for today.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header">
+    <h3>👨‍⚕️ Doctor-wise Appointment Statistics</h3>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="table">
+      <thead><tr>
+        <th>#</th><th>Doctor Name</th><th>Specialization</th>
+        <th>Total Appts</th><th>Confirmed</th><th>Cancelled</th><th>Revenue</th><th>Rating</th><th>Fill Rate</th>
+      </tr></thead>
+      <tbody>
+        {% for d in doc_stats %}
+        <tr>
+          <td style="color:#94a3b8;">{{ loop.index }}</td>
+          <td style="font-weight:600;">{{ d.name }}</td>
+          <td><span class="badge badge-teal">{{ d.specialization }}</span></td>
+          <td><strong>{{ d.total }}</strong></td>
+          <td><span class="badge badge-green">{{ d.confirmed or 0 }}</span></td>
+          <td><span class="badge badge-red">{{ d.cancelled or 0 }}</span></td>
+          <td style="font-weight:700;color:#0d9488;">₹{{ "{:,.0f}".format(d.revenue or 0) }}</td>
+          <td>
+            {% if d.rating_count > 0 %}
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span style="color:#f59e0b;font-size:0.9rem;">★</span>
+              <span style="font-weight:700;font-size:0.85rem;">{{ "%.1f"|format(d.avg_rating) }}</span>
+              <span style="color:#94a3b8;font-size:0.75rem;">({{ d.rating_count }})</span>
+            </div>
+            {% else %}<span style="color:#94a3b8;font-size:0.82rem;">No ratings</span>{% endif %}
+          </td>
+          <td>
+            {% if d.total > 0 %}
+            {% set pct = ((d.confirmed or 0) / d.total * 100)|int %}
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;background:#e2e8f0;border-radius:4px;height:8px;">
+                <div style="width:{{ pct }}%;background:linear-gradient(90deg,#0d9488,#14b8a6);border-radius:4px;height:8px;"></div>
+              </div>
+              <span style="font-size:0.78rem;font-weight:600;color:#64748b;width:32px;">{{ pct }}%</span>
+            </div>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>🕐 Recent Appointments</h3>
+    <a href="/admin/appointments" class="btn btn-outline btn-sm">View All →</a>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="table">
+      <thead><tr>
+        <th>Booking ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th>
+        <th>Payment</th><th>Pay Status</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+        {% for a in recent %}
+        <tr>
+          <td><code style="background:#f1f5f9;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.78rem;color:#0d9488;">{{ a.appointment_id }}</code></td>
+          <td>
+            <div style="font-weight:600;font-size:0.875rem;">{{ a.patient_name }}</div>
+            <div style="font-size:0.78rem;color:#94a3b8;">{{ a.phone }}</div>
+          </td>
+          <td>
+            <div style="font-size:0.875rem;">{{ a.doctor_name }}</div>
+            <span class="badge badge-teal" style="font-size:0.68rem;">{{ a.specialization }}</span>
+          </td>
+          <td>{{ a.appointment_date }}</td>
+          <td style="color:#0d9488;font-weight:600;">{{ a.time_slot }}</td>
+          <td>
+            {% if a.payment_method == 'UPI' %}📱
+            {% elif a.payment_method == 'Card' %}💳
+            {% elif a.payment_method == 'NetBanking' %}🏦
+            {% elif a.payment_method == 'Cash' %}💵
+            {% endif %} {{ a.payment_method }}
+          </td>
+          <td>
+            {% if a.payment_status == 'Paid' %}<span class="badge badge-green">Paid</span>
+            {% elif a.payment_status == 'Pay at Counter' %}<span class="badge badge-yellow">At Counter</span>
+            {% else %}<span class="badge badge-gray">{{ a.payment_status }}</span>{% endif %}
+          </td>
+          <td>
+            {% if a.status == 'Confirmed' %}<span class="badge badge-green">✓ Confirmed</span>
+            {% elif a.status == 'Cancelled' %}<span class="badge badge-red">✕ Cancelled</span>
+            {% else %}<span class="badge badge-yellow">⏳ Pending</span>{% endif %}
+          </td>
+          <td>
+            {% if a.status != 'Cancelled' %}
+            <form method="POST" action="/admin/cancel/{{ a.id }}" style="display:inline;" onsubmit="return confirm('Cancel this appointment?')">
+              <button class="btn btn-danger btn-sm">Cancel</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

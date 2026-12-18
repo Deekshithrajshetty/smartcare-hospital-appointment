@@ -1,0 +1,113 @@
+{% extends "admin_base.html" %}
+{% block title %}Waiting Queue{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>👥 Live Waiting Queue</h1>
+  <p>Manage today's patient queue — mark patients as Called In or Done</p>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-body" style="padding:1rem 1.5rem;">
+    <form method="GET" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <label class="form-label" style="font-size:0.8rem;">Date</label>
+        <input type="date" name="date" class="form-control" value="{{ queue_date }}" style="width:180px;">
+      </div>
+      <div>
+        <label class="form-label" style="font-size:0.8rem;">Filter by Doctor</label>
+        <select name="doctor_id" class="form-control" style="width:220px;">
+          <option value="">All Doctors</option>
+          {% for doc in doctors %}
+          <option value="{{ doc.id }}" {% if selected_doctor==doc.id|string %}selected{% endif %}>{{ doc.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="padding:0.65rem 1.25rem;">🔍 Filter</button>
+      <a href="/admin/queue" class="btn btn-outline" style="padding:0.65rem 1.25rem;">Reset</a>
+      <div style="margin-left:auto;display:flex;gap:0.5rem;align-items:center;font-size:0.85rem;color:#64748b;">
+        <span style="width:10px;height:10px;background:#f59e0b;border-radius:50%;display:inline-block;"></span>Waiting &nbsp;
+        <span style="width:10px;height:10px;background:#3b82f6;border-radius:50%;display:inline-block;"></span>Called In &nbsp;
+        <span style="width:10px;height:10px;background:#22c55e;border-radius:50%;display:inline-block;"></span>Done
+      </div>
+    </form>
+  </div>
+</div>
+
+{% set waiting = queue | selectattr('queue_status','equalto','Waiting') | list | length %}
+{% set called = queue | selectattr('queue_status','equalto','Called In') | list | length %}
+{% set done = queue | selectattr('queue_status','equalto','Done') | list | length %}
+<div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+  {% for icon,num,label,color in [('⏳',waiting,'Waiting','#f59e0b'),('🔔',called,'Called In','#3b82f6'),('✅',done,'Done','#22c55e'),('👥',queue|length,'Total','#0d9488')] %}
+  <div style="flex:1;min-width:120px;background:white;border-radius:12px;padding:1rem 1.25rem;box-shadow:0 2px 8px rgba(0,0,0,0.06);display:flex;align-items:center;gap:0.75rem;">
+    <div style="width:40px;height:40px;background:{{ color }}20;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">{{ icon }}</div>
+    <div><div style="font-size:1.4rem;font-weight:800;color:#0a1628;">{{ num }}</div><div style="font-size:0.78rem;color:#64748b;">{{ label }}</div></div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if queue %}
+<div class="card">
+  <div class="card-body" style="padding:0;">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Time Slot</th>
+          <th>Booking ID</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for appt in queue %}
+        <tr style="{% if appt.queue_status=='Called In' %}background:#eff6ff;{% elif appt.queue_status=='Done' %}background:#f0fdf4;opacity:0.75;{% endif %}">
+          <td style="font-weight:700;color:#94a3b8;">{{ loop.index }}</td>
+          <td>
+            <div style="font-weight:600;color:#0a1628;">{{ appt.patient_name }}</div>
+            <div style="font-size:0.78rem;color:#64748b;">{{ appt.phone }}</div>
+          </td>
+          <td>
+            <div style="font-weight:600;">{{ appt.doctor_name }}</div>
+            <div style="font-size:0.78rem;color:#64748b;">{{ appt.specialization }}</div>
+          </td>
+          <td style="font-weight:600;">{{ appt.time_slot }}</td>
+          <td><code style="background:#f1f5f9;padding:0.2rem 0.5rem;border-radius:5px;font-size:0.78rem;color:#0d9488;">{{ appt.appointment_id }}</code></td>
+          <td>
+            {% if appt.queue_status=='Waiting' %}<span class="badge badge-yellow">⏳ Waiting</span>
+            {% elif appt.queue_status=='Called In' %}<span class="badge badge-blue">🔔 Called In</span>
+            {% else %}<span class="badge badge-green">✅ Done</span>{% endif %}
+          </td>
+          <td>
+            <form method="POST" action="/admin/queue/update/{{ appt.id }}" style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              {% if appt.queue_status=='Waiting' %}
+              <button name="queue_status" value="Called In" class="btn" style="background:#3b82f6;color:white;padding:0.3rem 0.75rem;font-size:0.78rem;">🔔 Call In</button>
+              {% endif %}
+              {% if appt.queue_status in ['Waiting','Called In'] %}
+              <button name="queue_status" value="Done" class="btn" style="background:#22c55e;color:white;padding:0.3rem 0.75rem;font-size:0.78rem;">✅ Done</button>
+              {% endif %}
+              {% if appt.queue_status != 'Waiting' %}
+              <button name="queue_status" value="Waiting" class="btn" style="background:#f1f5f9;color:#0a1628;padding:0.3rem 0.75rem;font-size:0.78rem;">↩ Reset</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div style="margin-top:1rem;font-size:0.8rem;color:#94a3b8;">
+  🔄 Page auto-refreshes every 30 seconds
+</div>
+{% else %}
+<div style="text-align:center;padding:4rem;background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.06);">
+  <div style="font-size:3rem;margin-bottom:1rem;">👥</div>
+  <h3 style="color:#0a1628;font-family:'Playfair Display',serif;">No appointments found</h3>
+  <p style="color:#64748b;">No confirmed appointments for {{ queue_date }}{% if selected_doctor %} with the selected doctor{% endif %}.</p>
+</div>
+{% endif %}
+
+<meta http-equiv="refresh" content="30">
+{% endblock %}

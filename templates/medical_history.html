@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}My Medical History{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>📋 My Medical History</h1>
+  <p>Complete health record — all confirmed appointments and prescriptions</p>
+</div>
+
+{% if patient %}
+<div style="background:white;border-radius:14px;padding:1.25rem 1.5rem;box-shadow:0 2px 12px rgba(0,0,0,0.06);margin-bottom:2rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;">
+  <div style="width:52px;height:52px;background:linear-gradient(135deg,#0d9488,#14b8a6);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">👤</div>
+  <div>
+    <div style="font-weight:700;font-size:1.05rem;color:#0a1628;">{{ patient.name }}</div>
+    <div style="font-size:0.85rem;color:#64748b;">{{ patient.email }} &nbsp;|&nbsp; {{ patient.phone }}{% if patient.dob %} &nbsp;|&nbsp; DOB: {{ patient.dob }}{% endif %}{% if patient.gender %} &nbsp;|&nbsp; {{ patient.gender }}{% endif %}</div>
+  </div>
+  <div style="margin-left:auto;">
+    <a href="/dashboard" class="btn btn-outline" style="padding:0.5rem 1rem;font-size:0.85rem;">← Back to Dashboard</a>
+  </div>
+</div>
+{% endif %}
+
+{% if history %}
+<div style="margin-bottom:1rem;font-size:0.85rem;color:#64748b;">{{ history|length }} confirmed appointment(s) on record</div>
+{% for appt in history %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div style="background:linear-gradient(90deg,#0a1628,#1a3a5c);padding:1rem 1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <span style="font-size:1.25rem;">👨‍⚕️</span>
+      <div>
+        <div style="color:white;font-weight:700;font-size:0.95rem;">{{ appt.doctor_name }}</div>
+        <div style="color:#14b8a6;font-size:0.8rem;">{{ appt.specialization }} &nbsp;|&nbsp; {{ appt.qualification }}</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+      <span style="color:rgba(255,255,255,0.7);font-size:0.85rem;">📅 {{ appt.appointment_date }} &nbsp; 🕐 {{ appt.time_slot }}</span>
+      <code style="background:rgba(255,255,255,0.1);color:#14b8a6;padding:0.2rem 0.6rem;border-radius:6px;font-size:0.75rem;">{{ appt.appointment_id }}</code>
+    </div>
+  </div>
+  <div class="card-body">
+    {% if appt.prescription_medicines or appt.prescription_symptoms or appt.prescription_notes %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1rem;">
+      {% if appt.prescription_symptoms %}
+      <div style="background:#fef9c3;border-radius:10px;padding:1rem;">
+        <div style="font-size:0.75rem;font-weight:700;color:#854d0e;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem;">🤒 Symptoms</div>
+        <div style="font-size:0.875rem;color:#1e293b;white-space:pre-line;">{{ appt.prescription_symptoms }}</div>
+      </div>
+      {% endif %}
+      {% if appt.prescription_medicines %}
+      <div style="background:#dcfce7;border-radius:10px;padding:1rem;">
+        <div style="font-size:0.75rem;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem;">💊 Medicines</div>
+        <div style="font-size:0.875rem;color:#1e293b;white-space:pre-line;">{{ appt.prescription_medicines }}</div>
+      </div>
+      {% endif %}
+      {% if appt.prescription_notes %}
+      <div style="background:#dbeafe;border-radius:10px;padding:1rem;">
+        <div style="font-size:0.75rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem;">📝 Doctor's Notes</div>
+        <div style="font-size:0.875rem;color:#1e293b;white-space:pre-line;">{{ appt.prescription_notes }}</div>
+      </div>
+      {% endif %}
+      {% if appt.prescription_follow_up %}
+      <div style="background:#f3e8ff;border-radius:10px;padding:1rem;">
+        <div style="font-size:0.75rem;font-weight:700;color:#6b21a8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem;">🔄 Follow-up</div>
+        <div style="font-size:0.875rem;color:#1e293b;white-space:pre-line;">{{ appt.prescription_follow_up }}</div>
+      </div>
+      {% endif %}
+    </div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <a href="/prescription/{{ appt.id }}" class="btn btn-outline" style="padding:0.45rem 0.9rem;font-size:0.82rem;">👁 View Prescription</a>
+      <a href="/prescription/download/{{ appt.id }}" class="btn btn-primary" style="padding:0.45rem 0.9rem;font-size:0.82rem;">📥 Download PDF</a>
+    </div>
+    {% else %}
+    <div style="color:#94a3b8;font-size:0.875rem;font-style:italic;padding:0.5rem 0;">
+      No prescription added for this appointment yet.
+      {% if appt.symptoms %}<br>Symptoms reported: {{ appt.symptoms }}{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div style="text-align:center;padding:4rem 2rem;background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.06);">
+  <div style="font-size:4rem;margin-bottom:1rem;">📭</div>
+  <h3 style="font-family:'Playfair Display',serif;color:#0a1628;margin-bottom:0.5rem;">No Medical Records Yet</h3>
+  <p style="color:#64748b;margin-bottom:1.5rem;">Your confirmed appointments with prescriptions will appear here.</p>
+  <a href="/doctors" class="btn btn-primary">Book an Appointment →</a>
+</div>
+{% endif %}
+{% endblock %}

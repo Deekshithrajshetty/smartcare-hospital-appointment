@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 — Page Not Found | SmartCare</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+* { margin:0;padding:0;box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:#f8fafc; min-height:100vh; display:flex; flex-direction:column; }
+nav { background:#0a1628; padding:0 2rem; height:68px; display:flex; align-items:center; box-shadow:0 2px 20px rgba(0,0,0,0.3); }
+nav a { display:flex;align-items:center;gap:12px;text-decoration:none; }
+nav img { width:44px;height:44px;object-fit:contain;border-radius:10px; }
+nav .brand { font-family:'Playfair Display',serif; color:white; font-size:1.1rem; }
+nav .brand span { color:#14b8a6; }
+nav .sub { font-size:0.65rem;color:#14b8a6;letter-spacing:2px;text-transform:uppercase; }
+
+main { flex:1; display:flex; align-items:center; justify-content:center; padding:2rem; }
+.container { text-align:center; max-width:500px; }
+
+.error-code {
+  font-family:'Playfair Display',serif;
+  font-size:8rem;
+  font-weight:700;
+  color:#e2e8f0;
+  line-height:1;
+  margin-bottom:1rem;
+  position:relative;
+  user-select:none;
+}
+.error-code::after {
+  content:'';
+  position:absolute;
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:80px;height:4px;
+  background:linear-gradient(90deg,#0d9488,#14b8a6);
+  border-radius:2px;
+}
+
+.icon { font-size:3rem; margin-bottom:1rem; }
+h1 { font-family:'Playfair Display',serif; font-size:1.75rem; color:#0a1628; margin-bottom:0.75rem; }
+p { color:#64748b; font-size:1rem; line-height:1.6; margin-bottom:2rem; }
+
+.actions { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+.btn { padding:0.75rem 1.5rem; border-radius:10px; text-decoration:none; font-weight:600; font-size:0.9rem; transition:all 0.2s; }
+.btn-primary { background:#0d9488; color:white; }
+.btn-primary:hover { background:#14b8a6; transform:translateY(-1px); }
+.btn-outline { background:transparent; color:#0a1628; border:2px solid #e2e8f0; }
+.btn-outline:hover { border-color:#0d9488; color:#0d9488; }
+
+.suggestions { margin-top:3rem; background:white; border-radius:16px; padding:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.07); text-align:left; }
+.suggestions h3 { font-size:0.8rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:1px; margin-bottom:1rem; }
+.suggestion-item { display:flex; align-items:center; gap:10px; padding:0.625rem 0; border-bottom:1px solid #f1f5f9; color:#475569; font-size:0.875rem; text-decoration:none; transition:color 0.2s; }
+.suggestion-item:last-child { border-bottom:none; }
+.suggestion-item:hover { color:#0d9488; }
+.suggestion-item .dot { width:6px;height:6px;background:#e2e8f0;border-radius:50%;flex-shrink:0; }
+
+footer { background:#0a1628; color:rgba(255,255,255,0.5); text-align:center; padding:1.5rem; font-size:0.8rem; }
+footer span { color:#14b8a6; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">
+    <img src="/static/logo.png" alt="SmartCare">
+    <div>
+      <div class="brand">Smart<span>Care</span></div>
+      <div class="sub">Hospital Appointment System</div>
+    </div>
+  </a>
+</nav>
+
+<main>
+  <div class="container">
+    <div class="error-code">404</div>
+    <div class="icon">🏥</div>
+    <h1>Page Not Found</h1>
+    <p>Oops! The page you're looking for doesn't exist or may have been moved. Let's get you back on track.</p>
+
+    <div class="actions">
+      <a href="/" class="btn btn-primary">← Back to Home</a>
+      <a href="/doctors" class="btn btn-outline">View Doctors</a>
+    </div>
+
+    <div class="suggestions">
+      <h3>You might be looking for</h3>
+      <a href="/" class="suggestion-item"><span class="dot"></span> Book an Appointment</a>
+      <a href="/doctors" class="suggestion-item"><span class="dot"></span> Our Doctors</a>
+      <a href="/login" class="suggestion-item"><span class="dot"></span> Patient Login</a>
+      <a href="/register" class="suggestion-item"><span class="dot"></span> Register as Patient</a>
+      <a href="/dashboard" class="suggestion-item"><span class="dot"></span> My Appointments</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>© 2024 <span>SmartCare</span> — Hospital Appointment System. All rights reserved.</p>
+  <p style="margin-top:0.5rem;">Emergency: <span>108</span> &nbsp;|&nbsp; Ambulance: <span>102</span></p>
+</footer>
+</body>
+</html>

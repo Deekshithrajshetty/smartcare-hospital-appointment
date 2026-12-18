@@ -1,0 +1,95 @@
+{% extends "admin_base.html" %}
+{% block title %}Doctor Leave Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>📅 Doctor Leave Management</h1>
+  <p>Mark doctor leave/holiday dates — patients cannot book on these dates</p>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;align-items:start;">
+
+  
+  <div class="card">
+    <div class="card-header" style="padding:1.25rem 1.5rem;border-bottom:1px solid #f1f5f9;">
+      <h3 style="font-size:1rem;font-weight:700;color:#0a1628;margin:0;">➕ Add Leave / Holiday</h3>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="/admin/doctor-leaves/add">
+        <div class="form-group">
+          <label class="form-label">Select Doctor</label>
+          <select name="doctor_id" class="form-control" required>
+            <option value="">-- Choose Doctor --</option>
+            {% for doc in doctors %}
+            <option value="{{ doc.id }}">{{ doc.name }} ({{ doc.specialization }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Leave Date</label>
+          <input type="date" name="leave_date" class="form-control" required min="{{ now }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reason (Optional)</label>
+          <input type="text" name="reason" class="form-control" placeholder="e.g. Annual Leave, Conference, Holiday">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Mark as Leave</button>
+      </form>
+    </div>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-header" style="padding:1.25rem 1.5rem;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:1rem;font-weight:700;color:#0a1628;margin:0;">📋 Scheduled Leaves</h3>
+      <span style="font-size:0.8rem;color:#64748b;">{{ leaves|length }} total</span>
+    </div>
+    <div class="card-body" style="padding:0;">
+      {% if leaves %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for leave in leaves %}
+          <tr>
+            <td>
+              <div style="font-weight:600;color:#0a1628;">{{ leave.doctor_name }}</div>
+              <div style="font-size:0.78rem;color:#64748b;">{{ leave.specialization }}</div>
+            </td>
+            <td style="font-weight:600;">{{ leave.leave_date }}</td>
+            <td style="color:#64748b;">{{ leave.reason or '—' }}</td>
+            <td>
+              {% if leave.leave_date < now %}
+                <span class="badge badge-blue">Past</span>
+              {% elif leave.leave_date == now %}
+                <span class="badge badge-yellow">Today</span>
+              {% else %}
+                <span class="badge badge-green">Upcoming</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="POST" action="/admin/doctor-leaves/delete/{{ leave.id }}" onsubmit="return confirm('Remove this leave?')">
+                <button class="btn btn-danger" style="padding:0.3rem 0.75rem;font-size:0.78rem;">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="text-align:center;padding:3rem;color:#94a3b8;">
+        <div style="font-size:3rem;margin-bottom:1rem;">📅</div>
+        <p>No leaves scheduled yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

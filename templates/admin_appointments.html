@@ -1,0 +1,229 @@
+{% extends "admin_base.html" %}
+{% block title %}All Appointments{% endblock %}
+{% block page_title %}📅 Manage Appointments{% endblock %}
+{% block content %}
+
+<div class="filter-bar">
+  <form method="GET" action="/admin/appointments" style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;width:100%;">
+    <input type="text" name="search" class="form-control" style="max-width:220px;"
+           placeholder="🔍 Search patient, doctor, ID..." value="{{ search }}">
+    <select name="status" class="form-control" style="max-width:160px;">
+      <option value="">All Status</option>
+      <option {% if status_filter=='Confirmed' %}selected{% endif %}>Confirmed</option>
+      <option {% if status_filter=='Cancelled' %}selected{% endif %}>Cancelled</option>
+      <option {% if status_filter=='Pending' %}selected{% endif %}>Pending</option>
+      <option {% if status_filter=='Completed' %}selected{% endif %}>Completed</option>
+    </select>
+    <select name="payment" class="form-control" style="max-width:160px;">
+      <option value="">All Payments</option>
+      <option {% if pay_filter=='UPI' %}selected{% endif %}>UPI</option>
+      <option {% if pay_filter=='Card' %}selected{% endif %}>Card</option>
+      <option {% if pay_filter=='NetBanking' %}selected{% endif %}>NetBanking</option>
+      <option {% if pay_filter=='Cash' %}selected{% endif %}>Cash</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Apply</button>
+    <a href="/admin/appointments" class="btn btn-gray">Reset</a>
+    <span style="margin-left:auto;font-size:0.85rem;color:#64748b;font-weight:600;">
+      {{ appointments|length }} record(s) found
+    </span>
+    <a href="/admin/export/appointments?format=excel" class="btn" style="background:#166534;color:white;padding:0.55rem 1rem;font-size:0.82rem;">📊 Excel</a>
+    <a href="/admin/export/appointments?format=csv" class="btn" style="background:#1e40af;color:white;padding:0.55rem 1rem;font-size:0.82rem;">📋 CSV</a>
+  </form>
+</div>
+
+<div class="card">
+  {% if appointments %}
+  <div style="overflow-x:auto;">
+    <table class="table">
+      <thead><tr>
+        <th>Booking ID</th>
+        <th>Patient</th>
+        <th>Doctor & Rating</th>
+        <th>Date & Time</th>
+        <th>Symptoms</th>
+        <th>Payment</th>
+        <th>Pay Status</th>
+        <th>Appt Status</th>
+        <th>Actions</th>
+      </tr></thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td>
+            <code style="background:#f1f5f9;padding:0.25rem 0.5rem;border-radius:4px;font-size:0.78rem;color:#0d9488;white-space:nowrap;">{{ a.appointment_id }}</code>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">{{ a.created_at[:10] if a.created_at else '' }}</div>
+          </td>
+          <td>
+            <div style="font-weight:600;font-size:0.875rem;white-space:nowrap;">{{ a.patient_name }}</div>
+            <div style="font-size:0.78rem;color:#64748b;">📱 {{ a.phone }}</div>
+            <div style="font-size:0.72rem;color:#94a3b8;">{{ a.email }}</div>
+          </td>
+          <td>
+            <div style="font-size:0.875rem;white-space:nowrap;">{{ a.doctor_name }}</div>
+            <span class="badge badge-teal" style="font-size:0.68rem;margin-top:2px;">{{ a.specialization }}</span>
+            <div style="font-size:0.8rem;color:#64748b;margin-top:3px;">
+              Fee: <strong>₹{{ a.fee|int }}</strong> | Booking: <strong style="color:#0d9488;">₹{{ booking_fee }}</strong>
+            </div>
+          </td>
+          <td>
+            <div style="font-weight:600;white-space:nowrap;">{{ a.appointment_date }}</div>
+            <div style="color:#0d9488;font-size:0.85rem;font-weight:600;">{{ a.time_slot }}</div>
+          </td>
+          <td style="max-width:150px;">
+            <div style="font-size:0.82rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="{{ a.symptoms }}">
+              {{ a.symptoms[:40] + '...' if a.symptoms and a.symptoms|length > 40 else (a.symptoms or '—') }}
+            </div>
+          </td>
+          <td>
+            {% set icons = {'UPI':'📱','Card':'💳','NetBanking':'🏦','Cash':'💵','Razorpay':''} %}
+            <span>{{ icons.get(a.payment_method,'💰') }} {{ a.payment_method }}</span>
+            <div style="font-size:0.72rem;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;max-width:120px;" title="{{ a.payment_ref }}">{{ a.payment_ref or '' }}</div>
+          </td>
+          <td>
+            {% if a.payment_status == 'Booking Fee Paid' %}
+              <span class="badge badge-green" style="font-size:0.72rem;">✓ Booking Fee</span>
+              <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">₹{{ booking_fee }} collected</div>
+              <form method="POST" action="/admin/update_payment/{{ a.id }}" style="margin-top:4px;">
+                <input type="hidden" name="payment_status" value="Fully Paid">
+                <button class="btn btn-success btn-sm" style="font-size:0.7rem;padding:0.2rem 0.5rem;">Full Paid ✓</button>
+              </form>
+            {% elif a.payment_status == 'Fully Paid' %}
+              <span class="badge badge-green">✅ Fully Paid</span>
+            {% elif a.payment_status == 'Paid' %}
+              <span class="badge badge-green">✓ Paid</span>
+            {% elif a.payment_status == 'Pay at Counter' %}
+              <span class="badge badge-yellow">At Counter</span>
+              <form method="POST" action="/admin/update_payment/{{ a.id }}" style="margin-top:4px;">
+                <input type="hidden" name="payment_status" value="Fully Paid">
+                <button class="btn btn-success btn-sm" style="font-size:0.7rem;padding:0.2rem 0.5rem;">Mark Paid ✓</button>
+              </form>
+            {% else %}
+              <span class="badge badge-gray">{{ a.payment_status }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="/admin/update_status/{{ a.id }}" style="display:flex;align-items:center;gap:6px;">
+              <select name="status" class="form-control" style="padding:0.3rem 0.5rem;font-size:0.8rem;min-width:120px;">
+                <option {% if a.status=='Confirmed' %}selected{% endif %}>Confirmed</option>
+                <option {% if a.status=='Pending' %}selected{% endif %}>Pending</option>
+                <option {% if a.status=='Cancelled' %}selected{% endif %}>Cancelled</option>
+                <option {% if a.status=='Completed' %}selected{% endif %}>Completed</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm" style="padding:0.3rem 0.6rem;font-size:0.78rem;">✓</button>
+            </form>
+          </td>
+          <td style="white-space:nowrap;">
+            <div style="display:flex;flex-direction:column;gap:0.4rem;">
+              {% if a.status != 'Cancelled' %}
+              <form method="POST" action="/admin/cancel/{{ a.id }}" onsubmit="return confirm('Cancel appointment {{ a.appointment_id }}?')">
+                <button class="btn btn-danger btn-sm" style="font-size:0.78rem;padding:0.3rem 0.6rem;">🗑 Cancel</button>
+              </form>
+              {% else %}
+              <span style="color:#94a3b8;font-size:0.82rem;">Cancelled</span>
+              {% endif %}
+              
+              <button onclick="openPModal({{ a.id }}, {{ (a.prescription_symptoms or '')|tojson }}, {{ (a.prescription_medicines or '')|tojson }}, {{ (a.prescription_notes or '')|tojson }}, {{ (a.prescription_follow_up or '')|tojson }})"
+                class="btn btn-sm" style="background:#e0f2fe;color:#0369a1;font-size:0.78rem;padding:0.3rem 0.6rem;">
+                📋 Prescription{% if a.prescription_medicines %} ✓{% endif %}
+              </button>
+              <a href="/admin/prescription/view/{{ a.id }}" target="_blank"
+                class="btn btn-sm" style="background:#f1f5f9;color:#0a1628;font-size:0.78rem;padding:0.3rem 0.6rem;text-decoration:none;">
+                🖨️ Print
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:4rem 2rem;color:#94a3b8;">
+    <div style="font-size:3rem;margin-bottom:1rem;">📭</div>
+    <h3 style="font-family:'Playfair Display',serif;color:#0a1628;margin-bottom:0.5rem;">No appointments found</h3>
+    <p>Try adjusting your filters.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+<style>
+.prescription-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center; padding:1rem; }
+.prescription-modal.active { display:flex; }
+.modal-box { background:white; border-radius:20px; padding:2rem; width:100%; max-width:620px; max-height:90vh; overflow-y:auto; }
+.tab-btn { padding:0.5rem 1rem; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-size:0.85rem; font-weight:600; color:#64748b; transition:all 0.15s; }
+.tab-btn.active { border-color:#0d9488; color:#0d9488; background:#f0fdf4; }
+</style>
+
+<div class="prescription-modal" id="pModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+      <h3 style="font-family:'Playfair Display',serif;color:#0a1628;">📋 Write Prescription</h3>
+      <button onclick="closePModal()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:#94a3b8;">✕</button>
+    </div>
+    <form method="POST" id="pForm">
+      
+      <div class="form-group">
+        <label class="form-label" style="display:flex;align-items:center;gap:0.5rem;">
+          <span style="background:#fff7ed;padding:0.2rem 0.5rem;border-radius:6px;">🤒</span>
+          Patient Symptoms / Chief Complaint
+        </label>
+        <textarea name="prescription_symptoms" id="pSymptoms" class="form-control" rows="2"
+          placeholder="e.g. Fever since 2 days, headache, body ache, sore throat"></textarea>
+      </div>
+
+      
+      <div class="form-group">
+        <label class="form-label" style="display:flex;align-items:center;gap:0.5rem;justify-content:space-between;">
+          <span style="display:flex;align-items:center;gap:0.5rem;">
+            <span style="background:#f0fdf4;padding:0.2rem 0.5rem;border-radius:6px;">💊</span>
+            Prescribed Medicines
+          </span>
+          <span style="font-size:0.75rem;color:#94a3b8;font-weight:400;">Format: Medicine Name | Dosage & Instructions</span>
+        </label>
+        <textarea name="prescription_medicines" id="pMeds" class="form-control" rows="5"
+          placeholder="Tab Paracetamol 500mg | 1-1-1 after food for 5 days&#10;Tab Cetirizine 10mg | 0-0-1 at night for 5 days&#10;Syp Ambroxol 15mg | 1 tsp 3 times daily for 7 days&#10;Tab Pantoprazole 40mg | 1-0-0 before breakfast"></textarea>
+        <div style="font-size:0.75rem;color:#94a3b8;margin-top:0.25rem;">One medicine per line · Use | to separate name from dosage instructions</div>
+      </div>
+
+      
+      <div class="form-group">
+        <label class="form-label" style="display:flex;align-items:center;gap:0.5rem;">
+          <span style="background:#faf5ff;padding:0.2rem 0.5rem;border-radius:6px;">📝</span>
+          Doctor's Notes & Instructions
+        </label>
+        <textarea name="prescription_notes" id="pNotes" class="form-control" rows="3"
+          placeholder="e.g. Take rest for 3 days. Drink plenty of fluids. Avoid cold food/drinks. Steam inhalation twice daily."></textarea>
+      </div>
+
+      
+      <div class="form-group">
+        <label class="form-label" style="display:flex;align-items:center;gap:0.5rem;">
+          <span style="background:#f0fdf4;padding:0.2rem 0.5rem;border-radius:6px;">📅</span>
+          Follow-up Instructions
+        </label>
+        <input type="text" name="prescription_follow_up" id="pFollowup" class="form-control"
+          placeholder="e.g. Review after 5 days. Get CBC and CRP test before next visit.">
+      </div>
+
+      <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:0.5rem;">
+        <button type="button" onclick="closePModal()" class="btn btn-outline">Cancel</button>
+        <button type="submit" class="btn btn-primary">💾 Save Prescription</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openPModal(id, symptoms, medicines, notes, followup) {
+  document.getElementById('pForm').action = '/admin/prescription/' + id;
+  document.getElementById('pSymptoms').value = symptoms || '';
+  document.getElementById('pMeds').value = medicines || '';
+  document.getElementById('pNotes').value = notes || '';
+  document.getElementById('pFollowup').value = followup || '';
+  document.getElementById('pModal').classList.add('active');
+}
+function closePModal() { document.getElementById('pModal').classList.remove('active'); }
+document.getElementById('pModal').addEventListener('click', function(e) { if(e.target===this) closePModal(); });
+</script>

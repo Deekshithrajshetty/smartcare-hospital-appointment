@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Register - SmartCare{% endblock %}
+{% block content %}
+
+<div style="max-width:580px;margin:0 auto;">
+  <div style="text-align:center;margin-bottom:2rem;">
+    <div style="width:70px;height:70px;background:linear-gradient(135deg,#0d9488,#14b8a6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1rem;">👤</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:2rem;color:#0a1628;">Create Account</h1>
+    <p style="color:#64748b;">Join us for seamless appointment booking</p>
+  </div>
+
+  <div class="card">
+    <div class="card-body" style="padding:2.5rem;">
+      <form method="POST" action="/register">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">👤 Full Name *</label>
+            <input type="text" name="name" class="form-control" required placeholder="Your full name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">📧 Email *</label>
+            <input type="email" name="email" class="form-control" required placeholder="you@email.com">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">📱 Phone *</label>
+            <input type="tel" name="phone" class="form-control" required placeholder="10-digit number">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🎂 Date of Birth</label>
+            <input type="date" name="dob" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select name="gender" class="form-control">
+            <option value="">-- Select --</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">🏠 Address</label>
+          <textarea name="address" class="form-control" rows="2" placeholder="Your address"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">🔒 Password *</label>
+          <input type="password" name="password" class="form-control" required placeholder="Create a password" minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;padding:0.875rem;">
+          Create Account →
+        </button>
+      </form>
+
+      <p style="text-align:center;margin-top:1.5rem;font-size:0.9rem;color:#64748b;">
+        Already have an account? <a href="/login" style="color:#0d9488;font-weight:600;">Login here</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
