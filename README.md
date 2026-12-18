@@ -15,8 +15,18 @@ Admins can manage appointments, doctors' leave dates, queues, and export data.
 
 ## Screenshots
 Add your pictures to a `screenshots` folder and show them like this:
+### 🏥 Home Page
+![Home Page](screenshots/home.png)
 
-![Home page](screenshots/home.png)
+### 📅 Appointment Booking Page
+![Booking Page](screenshots/booking.png)
+
+### 📅 Appointment Booking - Second View
+![Booking Page 2](screenshots/booking2.png)
+
+### 🔐 Admin Dashboard
+![Admin Dashboard](screenshots/admin.png)
+
 
 ## How to run on your computer
 1. Install Python 3.9 or newer
